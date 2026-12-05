@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Kitap Okuma Dünyam</title>
+  <meta name="description" content="Okudukça futbol kariyerin yükselsin, stadyumun blok blok büyüsün." />
+  <meta name="theme-color" content="#3DAA4E" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="top">
+    <button class="who" data-action="settings" aria-label="Ayarlar">
+      <span class="jersey" id="jersey"></span>
+      <span class="who-text"><b id="playerName">Oyuncu</b><small id="playerLevel"></small></span>
+    </button>
+    <span class="sync-dot" id="syncDot" title="Bulut"></span>
+    <button class="icon-btn" data-action="settings" aria-label="Ayarlar">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M10 2h4v3l2 1 2-2 3 3-2 2 1 2h3v4h-3l-1 2 2 2-3 3-2-2-2 1v3h-4v-3l-2-1-2 2-3-3 2-2-1-2H2v-4h3l1-2-2-2 3-3 2 2 2-1V2Zm2 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/></svg>
+    </button>
+  </header>
+
+  <main id="view" tabindex="-1"></main>
+
+  <nav class="tabs" aria-label="Bölümler">
+    <button data-tab="saha" aria-current="page"><span class="ti">⚽</span>Saha</button>
+    <button data-tab="kitaplar"><span class="ti">📚</span>Kitaplar</button>
+    <button data-tab="kuran"><span class="ti">🌙</span>Kur'an</button>
+    <button data-tab="gorevler"><span class="ti">✅</span>Görevler</button>
+    <button data-tab="kariyer"><span class="ti">🏆</span>Kariyer</button>
+  </nav>
+
+  <dialog id="sheet"><div id="sheetBody"></div></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="celebrate" hidden></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
