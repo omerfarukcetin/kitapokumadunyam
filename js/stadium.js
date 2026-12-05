@@ -76,7 +76,6 @@ export function renderStadium(totalPages, kit, animateFrom = null) {
   // top: çim tamamlandıysa sahada dursun
   const ball = built > 72 ? `<g class="ball"><circle cx="180" cy="155.5" r="3.5" fill="#fff" stroke="#0f172a" stroke-width=".8"/><circle cx="180" cy="155.5" r="1.2" fill="#0f172a"/></g>` : '';
   return `<svg viewBox="0 0 ${W * C} ${H * C}" role="img" aria-label="Blok stadyum: ${built} / ${BLOCKS_PER_STADIUM} blok" preserveAspectRatio="xMidYMax meet">
-    <rect x="62" y="22" width="30" height="8" fill="#fff" opacity=".85"/><rect x="70" y="16" width="16" height="8" fill="#fff" opacity=".85"/>
-    <rect x="250" y="34" width="34" height="8" fill="#fff" opacity=".85"/><rect x="258" y="28" width="14" height="8" fill="#fff" opacity=".85"/>
+    <rect x="50" y="14" width="2" height="2" fill="#fff" opacity="0.35"/><rect x="96" y="30" width="2" height="2" fill="#fff" opacity="0.70"/><rect x="118" y="10" width="2" height="2" fill="#fff" opacity="0.55"/><rect x="240" y="22" width="2" height="2" fill="#fff" opacity="0.40"/><rect x="262" y="40" width="2" height="2" fill="#fff" opacity="0.75"/><rect x="300" y="12" width="2" height="2" fill="#fff" opacity="0.60"/><rect x="70" y="52" width="2" height="2" fill="#fff" opacity="0.45"/><rect x="330" y="48" width="2" height="2" fill="#fff" opacity="0.80"/><rect x="160" y="70" width="2" height="2" fill="#fff" opacity="0.65"/><rect x="205" y="78" width="2" height="2" fill="#fff" opacity="0.50"/><rect x="40" y="90" width="2" height="2" fill="#fff" opacity="0.35"/><rect x="316" y="86" width="2" height="2" fill="#fff" opacity="0.70"/>
     ${cells}${ball}</svg>`;
 }

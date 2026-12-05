@@ -1,5 +1,5 @@
 // Çevrimdışı çalışma: uygulama dosyalarını önbellekte tut.
-const CACHE = 'kod-v1';
+const CACHE = 'kod-v3';
 const SHELL = ['./', 'index.html', 'css/style.css', 'js/app.js', 'js/store.js', 'js/stats.js', 'js/stadium.js', 'js/sync.js', 'js/config.js', 'manifest.webmanifest', 'icons/icon-192.png'];
 
 self.addEventListener('install', (e) => {

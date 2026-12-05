@@ -166,18 +166,21 @@ function toggleTask(id, day = today()) {
 function readingCard(b) {
   const pct = b.pages ? Math.min(100, (b.read / b.pages) * 100) : 0;
   const left = Math.max(0, b.pages - b.read);
-  return `<article class="panel rcard">
-    <button class="linkish" style="padding:0;text-decoration:none" data-action="book" data-id="${b.id}" aria-label="${esc(b.title)} ayrıntıları">${cover(b)}</button>
-    <div>
-      <h3>${esc(b.title)} ${(b.readingNumber || 1) > 1 ? `<span class="tag">${b.readingNumber}. okuma</span>` : ''}</h3>
+  return `<article class="card rcard">
+    <button class="cover-btn" data-action="book" data-id="${b.id}" aria-label="${esc(b.title)} ayrıntıları">${cover(b)}</button>
+    <div class="rcard-body">
+      <div class="rcard-head">
+        <button class="title-btn" data-action="book" data-id="${b.id}"><h3>${esc(b.title)}</h3></button>
+        ${(b.readingNumber || 1) > 1 ? `<span class="tag">${b.readingNumber}. okuma</span>` : ''}
+      </div>
       <div class="meta">${esc(b.author)}</div>
-      <div class="row" style="margin-top:6px"><div class="bar grow"><i style="width:${pct}%"></i></div><b style="font-family:var(--pixel)">${b.read}/${b.pages}</b></div>
-      <div class="meta">${left ? `Bitirmeye ${left} sayfa kaldı` : 'Son sayfadasın!'}</div>
-      <div class="add-pages">
-        <button class="btn go" data-action="add" data-id="${b.id}" data-n="1">+1</button>
-        <button class="btn go" data-action="add" data-id="${b.id}" data-n="5">+5</button>
-        <button class="btn go" data-action="add" data-id="${b.id}" data-n="10">+10</button>
-        <button class="btn" data-action="book" data-id="${b.id}">Sayfa yaz</button>
+      <div class="progress"><div class="bar"><i style="width:${pct}%"></i></div><span class="digits">${b.read}<small>/${b.pages}</small></span></div>
+      <div class="meta">${left ? `Bitirmeye <b>${left}</b> sayfa kaldı` : 'Son sayfadasın!'}</div>
+      <div class="quick">
+        <button class="chip" data-action="add" data-id="${b.id}" data-n="1">+1</button>
+        <button class="chip" data-action="add" data-id="${b.id}" data-n="5">+5</button>
+        <button class="chip" data-action="add" data-id="${b.id}" data-n="10">+10</button>
+        <button class="chip ghost" data-action="book" data-id="${b.id}">Sayfa yaz</button>
       </div>
     </div>
   </article>`;
@@ -185,11 +188,21 @@ function readingCard(b) {
 
 function taskList(s, day = today()) {
   const act = activeTasks(s, day);
-  if (!act.length) return `<p class="muted">Görev yok. Görevler sekmesinden ekleyebilirsin.</p>`;
+  if (!act.length) return `<p class="muted pad">Görev yok. Görevler bölümünden ekleyebilirsin.</p>`;
   return act.map((t) => {
     const on = !!s.taskDays[day]?.[t.id]?.v;
-    return `<button class="check" data-action="task" data-id="${t.id}" aria-pressed="${on}"><span class="box">${on ? '✓' : ''}</span><span class="sym">${esc(t.symbol)}</span><span class="lbl">${esc(t.title)}</span></button>`;
+    return `<button class="check" data-action="task" data-id="${t.id}" aria-pressed="${on}"><span class="sym">${esc(t.symbol)}</span><span class="lbl">${esc(t.title)}</span><span class="box" aria-hidden="true">${ICON.check}</span></button>`;
   }).join('');
+}
+
+const ICON = {
+  check: '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',
+  minus: '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',
+};
+
+function sectionHead(title, extra = '') {
+  return `<div class="sec-head"><h2>${title}</h2>${extra}</div>`;
 }
 
 function viewSaha(s, sum) {
@@ -200,61 +213,74 @@ function viewSaha(s, sum) {
   const animFrom = st.blocks > seen ? Math.max(0, seen - (st.season - 1) * st.total) : null;
   local.seenBlocks = st.blocks; saveLocal();
   const met = sum.pagesToday >= p.dailyPageGoal;
+  const vPct = Math.min(100, (sum.versesToday / (p.dailyVerseGoal || 1)) * 100);
   return `
+  <div class="dash">
   <section class="arena" aria-label="Stadyum">
-    <div class="scoreboard">
-      <div><div class="score-num ${met ? 'met' : ''}">${sum.pagesToday}<small>/${p.dailyPageGoal}</small></div><div class="score-lbl">Bugün sayfa</div></div>
-      <div><div class="score-num">${sum.readStreak}</div><div class="score-lbl">Gün seri 🔥</div></div>
-      <div><div class="score-num ${sum.goalsThisWeek >= p.weeklyBookGoal ? 'met' : ''}">${sum.goalsThisWeek}<small>/${p.weeklyBookGoal}</small></div><div class="score-lbl">Bu hafta gol</div></div>
+    <div class="arena-top">
+      <div class="arena-title">
+        <span class="lvl-icon">${lv.icon}</span>
+        <div><div class="arena-level">${lv.name}</div>
+        <div class="arena-sub">${lv.next ? `${lv.next.name} için ${lv.left} sayfa` : 'Zirvedesin!'}</div></div>
+      </div>
+      <div class="scoreboard">
+        <div><span class="score-num ${met ? 'met' : ''}">${sum.pagesToday}<small>/${p.dailyPageGoal}</small></span><span class="score-lbl">Bugün sayfa</span></div>
+        <div><span class="score-num">${sum.readStreak}</span><span class="score-lbl">Gün seri</span></div>
+        <div><span class="score-num ${sum.goalsThisWeek >= p.weeklyBookGoal ? 'met' : ''}">${sum.goalsThisWeek}<small>/${p.weeklyBookGoal}</small></span><span class="score-lbl">Haftalık gol</span></div>
+      </div>
     </div>
+    <div class="lvl-bar"><i style="width:${lv.pct * 100}%"></i></div>
     <div class="pitch">${renderStadium(sum.totalPages, p, animFrom)}</div>
-    <div class="arena-foot"><span>${st.season > 1 ? `${st.season}. sezon stadyumu: ` : 'Stadyum: '}<b>${st.built}/${st.total}</b> blok</span><span>Sıradaki blok: <b>${st.toNext}</b> sayfa</span></div>
+    <div class="arena-foot"><span>${st.season > 1 ? `${st.season}. sezon` : 'Stadyum'} <b>${st.built}/${st.total}</b> blok</span><span>Sıradaki blok <b>${st.toNext}</b> sayfa sonra</span></div>
   </section>
 
-  <section class="panel" style="margin-top:16px">
-    <div class="row"><span style="font-size:30px">${lv.icon}</span><div class="grow"><b style="font-size:19px">${lv.name}</b>
-    <div class="muted" style="font-size:15px">${lv.next ? `${lv.next.name} için ${lv.left} sayfa daha` : 'Zirvedesin!'}</div></div></div>
-    <div class="bar sun" style="margin-top:8px"><i style="width:${lv.pct * 100}%"></i></div>
-  </section>
-
-  <h2>Okuduğum kitaplar</h2>
-  ${sum.reading.length ? `<div class="reading">${sum.reading.map(readingCard).join('')}</div>`
-    : `<div class="panel empty"><b>Sahada kitap yok</b><p class="muted">Yeni bir kitaba başla, sayfaları bloklara dönüşsün.</p><button class="btn go" data-action="new-book">Kitap ekle</button></div>`}
-
-  <div class="mini-grid" style="margin-top:16px">
-    <section class="panel mini">
-      <h3>🌙 Bugünkü ayetler</h3>
-      <div class="counter"><button class="btn small" data-action="verse" data-n="-1" aria-label="Bir ayet çıkar">−</button>
-      <span class="num">${sum.versesToday}</span><button class="btn small go" data-action="verse" data-n="1" aria-label="Bir ayet ekle">+</button>
-      <span class="muted">Hedef ${p.dailyVerseGoal}</span></div>
-    </section>
-    <section class="panel mini">
-      <h3>⏱️ Odak antrenmanı</h3>
-      <p class="muted" style="margin:0 0 8px;font-size:15px">Saat çalışırken sadece kitap!</p>
-      <button class="btn kit block" data-action="focus">Antrenmanı başlat</button>
-    </section>
+  <div class="dash-main">
+    ${sectionHead('Okuduğum kitaplar', `<button class="btn soft small" data-action="new-book">${ICON.plus}Kitap ekle</button>`)}
+    ${sum.reading.length ? `<div class="reading">${sum.reading.map(readingCard).join('')}</div>`
+      : `<div class="card empty"><b>Sahada kitap yok</b><p class="muted">Yeni bir kitaba başla, sayfaları bloklara dönüşsün.</p><button class="btn go" data-action="new-book">Kitap ekle</button></div>`}
   </div>
 
-  <h2>Bugünün görevleri</h2>
-  <section class="panel" style="padding:6px 12px">${taskList(s)}</section>`;
+  <aside class="dash-side">
+    ${sectionHead('Bugün')}
+    <section class="card tile verse-tile">
+      <div class="tile-row">
+        <div><h3>Kur'an</h3><p class="muted small">Hedef ${p.dailyVerseGoal} ayet</p></div>
+        <div class="stepper">
+          <button class="step" data-action="verse" data-n="-1" aria-label="Bir ayet çıkar">${ICON.minus}</button>
+          <span class="digits big">${sum.versesToday}</span>
+          <button class="step go" data-action="verse" data-n="1" aria-label="Bir ayet ekle">${ICON.plus}</button>
+        </div>
+      </div>
+      <div class="bar thin"><i style="width:${vPct}%"></i></div>
+    </section>
+    <section class="card tile focus-tile">
+      <div><h3>Odak antrenmanı</h3><p class="muted small">Saat çalışırken sadece kitap.</p></div>
+      <button class="btn kit" data-action="focus">Başlat</button>
+    </section>
+    <section class="card list-card">
+      <div class="list-head"><h3>Görevler</h3><span class="muted small">${activeTasks(s).filter((t) => s.taskDays[today()]?.[t.id]?.v).length}/${activeTasks(s).length}</span></div>
+      ${taskList(s)}
+    </section>
+  </aside>
+  </div>`;
 }
 
 function viewKitaplar(s, sum) {
   const list = bookFilter === 'reading' ? sum.reading : sum.finished;
   return `
-  <div class="row wrap" style="margin-top:8px">
-    <div class="seg" role="group" aria-label="Kitap listesi">
-      <button data-action="filter" data-f="reading" aria-pressed="${bookFilter === 'reading'}">Okuyorum (${sum.reading.length})</button>
-      <button data-action="filter" data-f="done" aria-pressed="${bookFilter === 'done'}">Bitirdiklerim (${sum.finished.length})</button>
-    </div>
-    <span class="grow"></span>
-    <button class="btn go" data-action="new-book">+ Kitap ekle</button>
+  <div class="page-head">
+    <h1>Kitaplarım</h1>
+    <button class="btn go" data-action="new-book">${ICON.plus}Kitap ekle</button>
   </div>
-  <div style="margin-top:16px">
+  <div class="seg" role="group" aria-label="Kitap listesi">
+    <button data-action="filter" data-f="reading" aria-pressed="${bookFilter === 'reading'}">Okuyorum <span>${sum.reading.length}</span></button>
+    <button data-action="filter" data-f="done" aria-pressed="${bookFilter === 'done'}">Bitirdiklerim <span>${sum.finished.length}</span></button>
+  </div>
+  <div class="gap-top">
   ${bookFilter === 'reading'
-    ? (list.length ? `<div class="reading">${list.map(readingCard).join('')}</div>` : `<div class="panel empty"><b>Şu an okuduğun kitap yok</b><p class="muted">Yeni bir kitap ekleyip ilk sayfayı yaz.</p><button class="btn go" data-action="new-book">Kitap ekle</button></div>`)
-    : (list.length ? `<div class="shelf">${list.map((b) => `<button class="shelf-item" data-action="book" data-id="${b.id}">${cover(b)}<div class="t">${esc(b.title)}</div><div class="stars">${stars(b.rating)}</div></button>`).join('')}</div>`
-      : `<div class="panel empty"><b>Rafın boş</b><p class="muted">Bitirdiğin her kitap buraya dizilir.</p></div>`)}
+    ? (list.length ? `<div class="reading wide">${list.map(readingCard).join('')}</div>` : `<div class="card empty"><b>Şu an okuduğun kitap yok</b><p class="muted">Yeni bir kitap ekleyip ilk sayfayı yaz.</p><button class="btn go" data-action="new-book">Kitap ekle</button></div>`)
+    : (list.length ? `<div class="shelf">${list.map((b) => `<button class="shelf-item" data-action="book" data-id="${b.id}">${cover(b)}<span class="t">${esc(b.title)}</span><span class="stars" aria-label="${b.rating || 0} yıldız">${stars(b.rating)}</span></button>`).join('')}</div>`
+      : `<div class="card empty"><b>Rafın boş</b><p class="muted">Bitirdiğin her kitap buraya dizilir.</p></div>`)}
   </div>`;
 }
 
@@ -264,27 +290,33 @@ function viewKuran(s, sum) {
   const days = Array.from({ length: 14 }, (_, i) => addDays(t, i - 13));
   const max = Math.max(p.dailyVerseGoal, ...days.map((d) => sum.versesByDay[d] || 0), 1);
   const hist = live(s.quran).filter((q) => q.verses > 0).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 30);
+  const pct = Math.min(100, (sum.versesToday / (p.dailyVerseGoal || 1)) * 100);
   return `
-  <h2>Kur'an okumam</h2>
-  <section class="panel">
-    <div class="big-counter">
-      <button class="btn round" data-action="verse" data-n="-1" aria-label="Bir ayet çıkar">−</button>
-      <div style="text-align:center"><div class="num">${sum.versesToday}</div><div class="muted" style="font-weight:700">bugün ayet</div></div>
-      <button class="btn round go" data-action="verse" data-n="1" aria-label="Bir ayet ekle">+</button>
+  <div class="page-head"><h1>Kur'an okumam</h1></div>
+  <div class="split">
+    <div class="split-main">
+      <section class="card hero-counter">
+        <div class="ring big" style="--p:${pct}"><div><span class="digits">${sum.versesToday}</span><small>bugün ayet</small></div></div>
+        <div class="stepper lg">
+          <button class="step" data-action="verse" data-n="-1" aria-label="Bir ayet çıkar">${ICON.minus}</button>
+          <button class="step go" data-action="verse" data-n="1" aria-label="Bir ayet ekle">${ICON.plus}Ayet ekle</button>
+        </div>
+        <p class="muted center">${sum.versesToday >= p.dailyVerseGoal ? 'Bugünün hedefi tamam, maşallah! 🌙' : `Günlük hedef ${p.dailyVerseGoal} ayet`}</p>
+      </section>
+      <section class="card">
+        <div class="list-head"><h3>Son 14 gün</h3></div>
+        <div class="week-bars">${days.map((d) => { const v = sum.versesByDay[d] || 0; return `<span class="${v >= p.dailyVerseGoal ? 'hit' : v ? 'some' : ''} ${d === t ? 'today' : ''}" style="height:${Math.max(4, (v / max) * 100)}%" title="${fmt(d)}: ${v} ayet"></span>`; }).join('')}</div>
+        <div class="week-days">${days.map((d) => `<span>${Number(d.slice(8))}</span>`).join('')}</div>
+      </section>
     </div>
-    <div class="bar" style="margin-top:6px"><i style="width:${Math.min(100, (sum.versesToday / (p.dailyVerseGoal || 1)) * 100)}%"></i></div>
-    <p class="muted" style="margin:6px 0 0;text-align:center">Günlük hedef ${p.dailyVerseGoal} ayet${sum.versesToday >= p.dailyVerseGoal ? ' — tamamlandı! 🌙' : ''}</p>
-  </section>
-  <div class="stats" style="margin-top:14px">
-    <div class="stat"><div class="v">${sum.quranStreak}</div><div class="l">gün üst üste</div></div>
-    <div class="stat"><div class="v">${sum.totalVerses}</div><div class="l">toplam ayet</div></div>
-  </div>
-  <h2>Son 14 gün</h2>
-  <section class="panel">
-    <div class="week-bars">${days.map((d) => { const v = sum.versesByDay[d] || 0; return `<span class="${v >= p.dailyVerseGoal ? 'hit' : ''} ${d === t ? 'today' : ''}" style="height:${Math.max(6, (v / max) * 100)}%" title="${fmt(d)}: ${v} ayet"></span>`; }).join('')}</div>
-    <div class="week-days">${days.map((d) => `<span>${d.slice(8)}</span>`).join('')}</div>
-  </section>
-  ${hist.length ? `<h2>Geçmiş</h2><section class="panel"><ul class="entry-list">${hist.map((q) => `<li><span class="grow">${fmt(q.date, true)}</span><b>${q.verses} ayet</b><button class="x" data-action="del-verse" data-id="${q.id}" aria-label="${fmt(q.date)} kaydını sil">✕</button></li>`).join('')}</ul></section>` : ''}`;
+    <div class="split-side">
+      <div class="stats two">
+        <div class="stat"><span class="v">${sum.quranStreak}</span><span class="l">gün üst üste</span></div>
+        <div class="stat"><span class="v">${sum.totalVerses}</span><span class="l">toplam ayet</span></div>
+      </div>
+      ${hist.length ? `<section class="card list-card"><div class="list-head"><h3>Geçmiş</h3></div><ul class="entry-list">${hist.map((q) => `<li><span class="grow">${fmt(q.date, true)}</span><b>${q.verses} ayet</b><button class="x" data-action="del-verse" data-id="${q.id}" aria-label="${fmt(q.date)} kaydını sil">✕</button></li>`).join('')}</ul></section>` : ''}
+    </div>
+  </div>`;
 }
 
 const EMOJIS = ['⭐', '🪥', '🧺', '🧼', '🏃', '📝', '🛏️', '🥛', '🍎', '🤲', '🎒', '💧', '🧹', '🐾', '🎹', '⚽'];
@@ -297,23 +329,29 @@ function viewGorevler(s) {
     const act = activeTasks(s, d);
     const done = act.filter((x) => s.taskDays[d]?.[x.id]?.v).length;
     const cls = !act.length || !done ? '' : done === act.length ? 'all' : 'part';
-    return `<div><i class="${cls}" title="${fmt(d)}: ${done}/${act.length}"></i>${dayName(d)}</div>`;
+    return `<div class="${d === t ? 'is-today' : ''}"><i class="${cls}" title="${fmt(d)}: ${done}/${act.length}"></i>${dayName(d)}</div>`;
   }).join('');
   const act = activeTasks(s);
   return `
-  <h2>Bugün</h2>
-  <section class="panel" style="padding:6px 12px">${taskList(s)}</section>
-  <h2>Bu hafta</h2>
-  <section class="panel"><div class="dots">${dots}</div></section>
-  <h2>Görevleri düzenle</h2>
-  <section class="panel">
-    <form data-form="task">
-      <label class="f">Yeni görev<input name="title" required maxlength="60" placeholder="Örneğin: Yatağımı topladım"></label>
-      <div class="emoji-pick" role="group" aria-label="Simge seç">${EMOJIS.map((e) => `<button type="button" data-action="pick-emoji" data-e="${e}" aria-pressed="${e === newTaskEmoji}">${e}</button>`).join('')}</div>
-      <button class="btn go">Görevi ekle</button>
-    </form>
-    <ul class="entry-list" style="margin-top:14px">${act.map((x) => `<li><span style="font-size:22px">${esc(x.symbol)}</span><span class="grow">${esc(x.title)}</span><button class="x" data-action="archive-task" data-id="${x.id}" aria-label="${esc(x.title)} görevini kaldır">✕</button></li>`).join('')}</ul>
-  </section>`;
+  <div class="page-head"><h1>Görevlerim</h1></div>
+  <div class="split">
+    <div class="split-main">
+      <section class="card list-card"><div class="list-head"><h3>Bugün</h3><span class="muted small">${act.filter((x) => s.taskDays[t]?.[x.id]?.v).length}/${act.length}</span></div>${taskList(s)}</section>
+      <section class="card"><div class="list-head"><h3>Bu hafta</h3></div><div class="dots">${dots}</div></section>
+    </div>
+    <div class="split-side">
+      <section class="card">
+        <form data-form="task">
+          <label class="f">Yeni görev<input name="title" required maxlength="60" placeholder="Örneğin: Yatağımı topladım"></label>
+          <div class="emoji-pick" role="group" aria-label="Simge seç">${EMOJIS.map((e) => `<button type="button" data-action="pick-emoji" data-e="${e}" aria-pressed="${e === newTaskEmoji}">${e}</button>`).join('')}</div>
+          <button class="btn go block">Görevi ekle</button>
+        </form>
+      </section>
+      <section class="card list-card"><div class="list-head"><h3>Görev listesi</h3></div>
+        <ul class="entry-list">${act.map((x) => `<li><span class="sym">${esc(x.symbol)}</span><span class="grow">${esc(x.title)}</span><button class="x" data-action="archive-task" data-id="${x.id}" aria-label="${esc(x.title)} görevini kaldır">✕</button></li>`).join('')}</ul>
+      </section>
+    </div>
+  </div>`;
 }
 
 function viewKariyer(s, sum) {
@@ -322,19 +360,27 @@ function viewKariyer(s, sum) {
   const got = bs.filter((b) => b.got).length;
   const st = stadiumInfo(sum.totalPages);
   return `
-  <h2>Futbol kariyerim</h2>
-  <ol class="ladder">${LEVELS.map((l, i) => `<li class="${i < lv.index ? 'past' : i === lv.index ? 'now' : 'future'}"><span class="ic">${l.icon}</span>${l.name}<span class="pg">${l.at}</span></li>`).join('')}</ol>
-  <h2>İstatistikler</h2>
-  <div class="stats">
-    <div class="stat"><div class="v">${sum.totalPages}</div><div class="l">toplam sayfa</div></div>
-    <div class="stat"><div class="v">${sum.finished.length}</div><div class="l">bitirilen kitap (gol)</div></div>
-    <div class="stat"><div class="v">${st.blocks}</div><div class="l">stadyum bloğu</div></div>
-    <div class="stat"><div class="v">${sum.bestReadStreak}</div><div class="l">en uzun seri (gün)</div></div>
-    <div class="stat"><div class="v">${sum.totalVerses}</div><div class="l">toplam ayet</div></div>
-    <div class="stat"><div class="v">${sum.focusCount}</div><div class="l">odak antrenmanı</div></div>
-  </div>
-  <h2>Rozetler (${got}/${bs.length})</h2>
-  <div class="badges">${bs.map((b) => `<div class="badge ${b.got ? 'got' : ''}"><div class="bi">${b.icon}</div><b>${b.name}</b><small>${b.desc}</small></div>`).join('')}</div>`;
+  <div class="page-head"><h1>Kariyerim</h1></div>
+  <div class="split">
+    <div class="split-main">
+      <div class="stats">
+        <div class="stat"><span class="v">${sum.totalPages}</span><span class="l">toplam sayfa</span></div>
+        <div class="stat"><span class="v">${sum.finished.length}</span><span class="l">bitirilen kitap</span></div>
+        <div class="stat"><span class="v">${st.blocks}</span><span class="l">stadyum bloğu</span></div>
+        <div class="stat"><span class="v">${sum.bestReadStreak}</span><span class="l">en uzun seri</span></div>
+        <div class="stat"><span class="v">${sum.totalVerses}</span><span class="l">toplam ayet</span></div>
+        <div class="stat"><span class="v">${sum.focusCount}</span><span class="l">odak antrenmanı</span></div>
+      </div>
+      ${sectionHead(`Rozetler <span class="count">${got}/${bs.length}</span>`)}
+      <div class="badges">${bs.map((b) => `<div class="badge ${b.got ? 'got' : ''}"><span class="bi">${b.icon}</span><b>${b.name}</b><small>${b.desc}</small></div>`).join('')}</div>
+    </div>
+    <div class="split-side">
+      <section class="card list-card">
+        <div class="list-head"><h3>Lig basamakları</h3></div>
+        <ol class="ladder">${LEVELS.map((l, i) => `<li class="${i < lv.index ? 'past' : i === lv.index ? 'now' : 'future'}"><span class="ic">${l.icon}</span><span class="grow">${l.name}${i === lv.index && lv.next ? `<div class="bar thin"><i style="width:${lv.pct * 100}%"></i></div>` : ''}</span><span class="pg">${l.at}</span></li>`).join('')}</ol>
+      </section>
+    </div>
+  </div>`;
 }
 
 /* ---------- pencereler ---------- */
